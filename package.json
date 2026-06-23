@@ -1,0 +1,11 @@
+{
+  "name": "zlt-tool",
+  "version": "2.0.0",
+  "description": "ZLT Tool — Web Serial modem configuration tool. No build required, deploy to GitHub Pages.",
+  "author": {
+    "name": "Rigor Abargos",
+    "email": "rrabargos@gmail.com"
+  },
+  "license": "MIT",
+  "homepage": "https://your-username.github.io/ZLT-TOOL/"
+}

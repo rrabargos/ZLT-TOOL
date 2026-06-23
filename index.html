@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="ZLT Tool — Configure ZLT modem band locking, cell locking, IMEI, and network preferences via Web Serial.">
+  <title>ZLT Tool</title>
+  <link rel="icon" type="image/png" href="./assets/tozedico.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <img src="./assets/ooredoo.png" alt="Logo" class="header-logo">
+        <h1 class="header-title">ZLT Tool <span>Web Serial</span></h1>
+      </div>
+      <div class="header-right">
+        <div id="connectionStatus" class="connection-status">
+          <span class="status-dot"></span>
+          <span id="statusText">Disconnected</span>
+        </div>
+        <button id="connectBtn" class="btn btn-primary" onclick="connectDevice()">Connect</button>
+        <button id="disconnectBtn" class="btn btn-danger" onclick="disconnectDevice()" disabled>Disconnect</button>
+      </div>
+    </header>
+
+    <!-- Driver Notice -->
+    <div id="driverNotice" class="driver-notice">
+      <div class="notice-content">
+        <span class="notice-icon">⚠️</span>
+        <div>
+          <strong>First time?</strong> You need to install the USB serial driver before connecting.
+          <a href="./driver.zip" download>Download driver.zip</a>, extract, then right-click <strong>InstallDrivers.bat</strong> → <strong>Run as Administrator</strong>.
+        </div>
+      </div>
+      <button class="notice-dismiss" onclick="dismissNotice()">✕</button>
+    </div>
+
+    <!-- AT Command Bar -->
+    <div class="command-bar">
+      <input type="text" id="zltCommandText" placeholder="Enter AT command…"
+        onkeydown="if(event.key==='Enter') sendCommand()">
+      <button class="btn btn-primary" id="sendZltCommand" onclick="sendCommand()">Send</button>
+    </div>
+
+    <!-- Network Preference + IMEI -->
+    <div class="controls-row">
+      <div class="card">
+        <div class="card-title">Network Preference</div>
+        <div class="control-group">
+          <div class="input-wrapper">
+            <select id="netPref">
+              <option value="2">Automatic</option>
+              <option value="14">3G Only</option>
+              <option value="38">LTE Only</option>
+              <option value="71">5G Only</option>
+              <option value="54">3G + LTE Only</option>
+              <option value="55">3G + LTE + 5G</option>
+              <option value="109">LTE + 5G</option>
+            </select>
+          </div>
+          <button class="btn btn-success" id="saveNetworkPreference" onclick="saveNetworkPreference()">Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">IMEI Changer</div>
+        <div class="control-group">
+          <div class="input-wrapper">
+            <input id="imeiValue" type="text" inputmode="numeric" pattern="[0-9]*" minlength="15" maxlength="15"
+              placeholder="15-digit IMEI">
+          </div>
+          <button class="btn btn-success" id="changeImei" onclick="saveImei()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab1Toggle" onclick="switchTab('tab1')">Band Locking</button>
+      <button class="tab-btn" id="tab2Toggle" onclick="switchTab('tab2')">Cell Locking</button>
+    </div>
+
+    <!-- Tab 1: Band Locking -->
+    <div id="tab1" class="tab-content active">
+      <div class="grid-3">
+        <!-- LTE Bands -->
+        <div class="card">
+          <div class="card-title">LTE Band Lock</div>
+          <div class="checkbox-grid">
+            <div class="checkbox-item"><input id="LTE_B1" type="checkbox" value="1"><label for="LTE_B1">B1</label></div>
+            <div class="checkbox-item"><input id="LTE_B3" type="checkbox" value="3"><label for="LTE_B3">B3</label></div>
+            <div class="checkbox-item"><input id="LTE_B5" type="checkbox" value="5"><label for="LTE_B5">B5</label></div>
+            <div class="checkbox-item"><input id="LTE_B7" type="checkbox" value="7"><label for="LTE_B7">B7</label></div>
+            <div class="checkbox-item"><input id="LTE_B8" type="checkbox" value="8"><label for="LTE_B8">B8</label></div>
+            <div class="checkbox-item"><input id="LTE_B20" type="checkbox" value="20"><label for="LTE_B20">B20</label>
+            </div>
+            <div class="checkbox-item"><input id="LTE_B28" type="checkbox" value="28"><label for="LTE_B28">B28</label>
+            </div>
+            <div class="checkbox-item"><input id="LTE_B32" type="checkbox" value="32"><label for="LTE_B32">B32</label>
+            </div>
+            <div class="checkbox-item"><input id="LTE_B38" type="checkbox" value="38"><label for="LTE_B38">B38</label>
+            </div>
+            <div class="checkbox-item"><input id="LTE_B40" type="checkbox" value="40"><label for="LTE_B40">B40</label>
+            </div>
+            <div class="checkbox-item"><input id="LTE_B41" type="checkbox" value="41"><label for="LTE_B41">B41</label>
+            </div>
+            <div class="checkbox-item"><input id="LTE_B42" type="checkbox" value="42"><label for="LTE_B42">B42</label>
+            </div>
+            <div class="checkbox-item"><input id="LTE_B43" type="checkbox" value="43"><label for="LTE_B43">B43</label>
+            </div>
+          </div>
+          <div class="band-actions">
+            <button class="btn btn-primary btn-sm" id="setLTEBands" onclick="setLTEBands()">Set Bands</button>
+            <button class="btn btn-sm" id="resetLTEBands" onclick="resetLTEBands()">Reset All</button>
+          </div>
+        </div>
+
+        <!-- 5G NSA Bands -->
+        <div class="card">
+          <div class="card-title">5G NSA Band Lock</div>
+          <div class="checkbox-grid">
+            <div class="checkbox-item"><input id="NSA_N1" type="checkbox" value="1"><label for="NSA_N1">N1</label></div>
+            <div class="checkbox-item"><input id="NSA_N3" type="checkbox" value="3"><label for="NSA_N3">N3</label></div>
+            <div class="checkbox-item"><input id="NSA_N5" type="checkbox" value="5"><label for="NSA_N5">N5</label></div>
+            <div class="checkbox-item"><input id="NSA_N7" type="checkbox" value="7"><label for="NSA_N7">N7</label></div>
+            <div class="checkbox-item"><input id="NSA_N8" type="checkbox" value="8"><label for="NSA_N8">N8</label></div>
+            <div class="checkbox-item"><input id="NSA_N20" type="checkbox" value="20"><label for="NSA_N20">N20</label>
+            </div>
+            <div class="checkbox-item"><input id="NSA_N28" type="checkbox" value="28"><label for="NSA_N28">N28</label>
+            </div>
+            <div class="checkbox-item"><input id="NSA_N38" type="checkbox" value="38"><label for="NSA_N38">N38</label>
+            </div>
+            <div class="checkbox-item"><input id="NSA_N40" type="checkbox" value="40"><label for="NSA_N40">N40</label>
+            </div>
+            <div class="checkbox-item"><input id="NSA_N41" type="checkbox" value="41"><label for="NSA_N41">N41</label>
+            </div>
+            <div class="checkbox-item"><input id="NSA_N77" type="checkbox" value="77"><label for="NSA_N77">N77</label>
+            </div>
+            <div class="checkbox-item"><input id="NSA_N78" type="checkbox" value="78"><label for="NSA_N78">N78</label>
+            </div>
+          </div>
+          <div class="band-actions">
+            <button class="btn btn-primary btn-sm" id="set5GNSABands" onclick="set5GNSABands()">Set Bands</button>
+            <button class="btn btn-sm" id="reset5GNSABands" onclick="reset5GNSABands()">Reset All</button>
+          </div>
+        </div>
+
+        <!-- 5G SA Bands -->
+        <div class="card">
+          <div class="card-title">5G SA Band Lock</div>
+          <div class="checkbox-grid">
+            <div class="checkbox-item"><input id="SA_N1" type="checkbox" value="1"><label for="SA_N1">N1</label></div>
+            <div class="checkbox-item"><input id="SA_N3" type="checkbox" value="3"><label for="SA_N3">N3</label></div>
+            <div class="checkbox-item"><input id="SA_N5" type="checkbox" value="5"><label for="SA_N5">N5</label></div>
+            <div class="checkbox-item"><input id="SA_N7" type="checkbox" value="7"><label for="SA_N7">N7</label></div>
+            <div class="checkbox-item"><input id="SA_N8" type="checkbox" value="8"><label for="SA_N8">N8</label></div>
+            <div class="checkbox-item"><input id="SA_N20" type="checkbox" value="20"><label for="SA_N20">N20</label>
+            </div>
+            <div class="checkbox-item"><input id="SA_N28" type="checkbox" value="28"><label for="SA_N28">N28</label>
+            </div>
+            <div class="checkbox-item"><input id="SA_N38" type="checkbox" value="38"><label for="SA_N38">N38</label>
+            </div>
+            <div class="checkbox-item"><input id="SA_N40" type="checkbox" value="40"><label for="SA_N40">N40</label>
+            </div>
+            <div class="checkbox-item"><input id="SA_N41" type="checkbox" value="41"><label for="SA_N41">N41</label>
+            </div>
+            <div class="checkbox-item"><input id="SA_N77" type="checkbox" value="77"><label for="SA_N77">N77</label>
+            </div>
+            <div class="checkbox-item"><input id="SA_N78" type="checkbox" value="78"><label for="SA_N78">N78</label>
+            </div>
+          </div>
+          <div class="band-actions">
+            <button class="btn btn-primary btn-sm" id="set5GSABands" onclick="set5GSABands()">Set Bands</button>
+            <button class="btn btn-sm" id="reset5GSABands" onclick="reset5GSABands()">Reset All</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Cell Locking -->
+    <div id="tab2" class="tab-content">
+      <div class="cell-lock-grid">
+        <!-- LTE Cell Lock -->
+        <div class="card">
+          <div class="card-title">LTE Cell Lock</div>
+          <div class="cell-fields">
+            <div>
+              <label for="LTEEarfcn">EARFCN</label>
+              <input id="LTEEarfcn" type="number" min="0" max="16777215" placeholder="0–16777215">
+            </div>
+            <div>
+              <label for="LTEPci">PCI</label>
+              <input id="LTEPci" type="number" min="0" max="512" placeholder="0–512">
+            </div>
+          </div>
+          <div class="cell-actions">
+            <button class="btn btn-primary btn-sm" id="setLTELock" onclick="setLTELock()">Save</button>
+            <button class="btn btn-danger btn-sm" id="clearLTELock" onclick="clearLTELock()">Clear Lock</button>
+          </div>
+        </div>
+
+        <!-- 5G Cell Lock -->
+        <div class="card">
+          <div class="card-title">5G Cell Lock</div>
+          <div class="cell-fields four-col">
+            <div>
+              <label for="fiveGPci">PCI</label>
+              <input id="fiveGPci" type="number" min="0" max="1007" placeholder="0–1007">
+            </div>
+            <div>
+              <label for="fiveGEarfcn">EARFCN</label>
+              <input id="fiveGEarfcn" type="number" min="0" max="16777215" placeholder="0–16777215">
+            </div>
+            <div>
+              <label for="fiveGBand">Band</label>
+              <input id="fiveGBand" type="number" min="0" max="1007" placeholder="0–1007">
+            </div>
+            <div>
+              <label for="fiveGScs">Frequency</label>
+              <select id="fiveGScs">
+                <option value="0">15 kHz</option>
+                <option value="1">30 kHz</option>
+                <option value="2">60 kHz</option>
+                <option value="3">120 kHz</option>
+                <option value="4">240 kHz</option>
+              </select>
+            </div>
+          </div>
+          <div class="cell-actions">
+            <button class="btn btn-primary btn-sm" id="set5GLock" onclick="set5GLock()">Save</button>
+            <button class="btn btn-danger btn-sm" id="clear5GLock" onclick="clear5GLock()">Clear Lock</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Serial Console Output -->
+    <div class="serial-console">
+      <div class="console-header">
+        <div class="console-header-left">
+          <span class="console-dot"></span>
+          Serial Output
+        </div>
+        <button class="btn btn-sm" onclick="clearConsole()">Clear</button>
+      </div>
+      <div id="serialOutput" class="console-output"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      dev: Rigor Abargos
+    </footer>
+
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="./app.js"></script>
+</body>
+
+</html>
