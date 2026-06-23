@@ -292,6 +292,35 @@ body::before {
   flex: 1;
 }
 
+/* ── IMEI Generator ─────────────────────────────────── */
+.imei-generator {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.imei-preset-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.imei-preset-row .input-wrapper {
+  flex: 1;
+}
+
+.btn-accent {
+  background: rgba(0, 184, 212, 0.12);
+  border-color: rgba(0, 184, 212, 0.25);
+  color: #00e5ff;
+}
+
+.btn-accent:hover {
+  background: rgba(0, 184, 212, 0.22);
+  border-color: rgba(0, 184, 212, 0.4);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.15);
+}
+
 /* ── Inputs ──────────────────────────────────────────── */
 input[type="text"],
 input[type="number"],

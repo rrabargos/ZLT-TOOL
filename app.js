@@ -196,6 +196,50 @@ async function sendCommand() {
   }
 }
 
+// ── IMEI Generator ──────────────────────────────────────
+
+function luhnCheckDigit(digits) {
+  // digits = string of 14 digits, returns the 15th check digit
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let d = parseInt(digits[i], 10);
+    if (i % 2 === 1) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+  }
+  return ((10 - (sum % 10)) % 10).toString();
+}
+
+function generateImei() {
+  const preset = document.getElementById('imeiPreset').value;
+  if (!preset) {
+    showToast('Select a device preset first.', 'error');
+    return;
+  }
+
+  // Take the first 8 digits (TAC) from the base IMEI
+  const tac = preset.substring(0, 8);
+
+  // Generate 6 random serial digits
+  let serial = '';
+  for (let i = 0; i < 6; i++) {
+    serial += Math.floor(Math.random() * 10).toString();
+  }
+
+  // Calculate Luhn check digit
+  const partial = tac + serial; // 14 digits
+  const checkDigit = luhnCheckDigit(partial);
+  const imei = partial + checkDigit;
+
+  document.getElementById('imeiValue').value = imei;
+  showToast('Generated IMEI: ' + imei, 'success');
+  logToConsole('Generated IMEI: ' + imei + ' (from ' + document.getElementById('imeiPreset').selectedOptions[0].text + ' preset)', 'info');
+}
+
+// ── IMEI Changer ────────────────────────────────────────
+
 async function saveImei() {
   const imeiValue = document.getElementById('imeiValue').value.trim();
   if (imeiValue.length !== 15) {
