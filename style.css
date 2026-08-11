@@ -265,15 +265,52 @@ body::before {
 .grid-2 { grid-template-columns: 1fr 1fr; }
 .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
 
-/* ── AT Command Bar ──────────────────────────────────── */
+/* ── AT Command Bar & Quick Commands ────────────────── */
+.command-section {
+  margin-bottom: 12px;
+}
+
 .command-bar {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
 }
 
 .command-bar input {
   flex: 1;
+}
+
+.quick-commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quick-title {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-right: 2px;
+}
+
+.chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.chip:hover {
+  background: rgba(108, 92, 231, 0.18);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
 }
 
 /* ── Top Controls Row ────────────────────────────────── */

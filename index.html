@@ -43,10 +43,22 @@
     </div>
 
     <!-- AT Command Bar -->
-    <div class="command-bar">
-      <input type="text" id="zltCommandText" placeholder="Enter AT command…"
-        onkeydown="if(event.key==='Enter') sendCommand()">
-      <button class="btn btn-primary" id="sendZltCommand" onclick="sendCommand()">Send</button>
+    <div class="command-section">
+      <div class="command-bar">
+        <input type="text" id="zltCommandText" placeholder="Enter AT command (e.g. ATI, AT+CSQ, AT+SIMEI=…)"
+          onkeydown="if(event.key==='Enter') sendCommand()">
+        <button class="btn btn-primary" id="sendZltCommand" onclick="sendCommand()">Send</button>
+      </div>
+      <div class="quick-commands">
+        <span class="quick-title">Quick Commands:</span>
+        <button class="chip" onclick="quickCommand('ATI')">ATI</button>
+        <button class="chip" onclick="quickCommand('AT+CSQ')">AT+CSQ</button>
+        <button class="chip" onclick="quickCommand('AT+COPS?')">AT+COPS?</button>
+        <button class="chip" onclick="quickCommand('AT+CNMP?')">AT+CNMP?</button>
+        <button class="chip" onclick="quickCommand('AT+SIMEI?')">AT+SIMEI?</button>
+        <button class="chip" onclick="quickCommand('AT+CSYSSEL?')">AT+CSYSSEL?</button>
+        <button class="chip" onclick="quickCommand('AT+CCELLCFG?')">AT+CCELLCFG?</button>
+      </div>
     </div>
 
     <!-- Network Preference + IMEI -->
@@ -73,12 +85,14 @@
         <div class="imei-generator">
           <div class="imei-preset-row">
             <div class="input-wrapper">
-              <select id="imeiPreset">
+              <select id="imeiPreset" onchange="generateImei()">
                 <option value="">— Select Device Preset —</option>
-                <option value="351687742568792">iPhone</option>
-                <option value="864434030000109">Globe At Home B310AS-938</option>
-                <option value="860415046120050">Globe At Home B535-932</option>
+                <option value="354641210917897">RAIN the101</option>
+                <option value="864434031903103">Globe B310AS-938</option>
+                <option value="865705040008748">Globe B312-939</option>
+                <option value="860415046120050">Globe B535-932</option>
                 <option value="862474070507821">DITO ZLT T6R-A</option>
+                <option value="351687742568792">iPhone</option>
               </select>
             </div>
             <button class="btn btn-accent" id="generateImeiBtn" onclick="generateImei()">Generate</button>
@@ -261,7 +275,10 @@
           <span class="console-dot"></span>
           Serial Output
         </div>
-        <button class="btn btn-sm" onclick="clearConsole()">Clear</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-sm" onclick="showCommandsHelp()">Commands List</button>
+          <button class="btn btn-sm" onclick="clearConsole()">Clear</button>
+        </div>
       </div>
       <div id="serialOutput" class="console-output"></div>
     </div>

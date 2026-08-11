@@ -126,13 +126,13 @@ async function handleDisconnect() {
 // ── AT Command Engine ───────────────────────────────────
 
 async function sendATCommand(command, timeoutMs = 5000) {
+  logToConsole('>> ' + command, 'sent');
+
   if (!isConnected || !writer || !reader) {
     showToast('Device not connected.', 'error');
     logToConsole('Cannot send — no device connected.', 'error');
     throw new Error('Not connected');
   }
-
-  logToConsole('>> ' + command, 'sent');
 
   // Send the command
   await writer.write(command + '\r\n');
@@ -196,6 +196,23 @@ async function sendCommand() {
   }
 }
 
+function quickCommand(cmd) {
+  document.getElementById('zltCommandText').value = cmd;
+  sendCommand();
+}
+
+function showCommandsHelp() {
+  logToConsole('── Supported AT Commands List ──', 'info');
+  logToConsole('ATI                - Device Model & Firmware Info', 'info');
+  logToConsole('AT+CSQ             - Signal Quality / RSSI', 'info');
+  logToConsole('AT+COPS?           - Query Network Operator', 'info');
+  logToConsole('AT+CNMP=<mode>     - Set Network Preference (2:Auto, 14:3G, 38:LTE, 71:5G)', 'info');
+  logToConsole('AT+SIMEI=<imei>    - Change 15-digit IMEI', 'info');
+  logToConsole('AT+CSYSSEL="..."   - Band Locking (LTE / 5G NSA / 5G SA)', 'info');
+  logToConsole('AT+CCELLCFG=...    - LTE Cell Locking (PCI, EARFCN)', 'info');
+  logToConsole('AT+C5GCELLCFG=...  - 5G Cell Locking', 'info');
+}
+
 // ── IMEI Generator ──────────────────────────────────────
 
 function luhnCheckDigit(digits) {
@@ -213,14 +230,39 @@ function luhnCheckDigit(digits) {
 }
 
 function generateImei() {
-  const preset = document.getElementById('imeiPreset').value;
-  if (!preset) {
+  const presetSelect = document.getElementById('imeiPreset');
+  const imeiInput = document.getElementById('imeiValue');
+  let presetValue = presetSelect.value;
+  let presetName = '';
+
+  if (presetValue) {
+    presetName = presetSelect.selectedOptions[0].text;
+  } else if (imeiInput.value.trim().length >= 8) {
+    const rawDigits = imeiInput.value.trim().replace(/\D/g, '');
+    if (rawDigits.length >= 8) {
+      presetValue = rawDigits.substring(0, 8);
+      presetName = 'Custom TAC (' + presetValue.substring(0, 8) + ')';
+    }
+  }
+
+  if (!presetValue) {
+    // Pick a random preset if user clicked generate without selecting
+    const availableOptions = Array.from(presetSelect.options).filter(opt => opt.value);
+    if (availableOptions.length > 0) {
+      const randomOpt = availableOptions[Math.floor(Math.random() * availableOptions.length)];
+      presetSelect.value = randomOpt.value;
+      presetValue = randomOpt.value;
+      presetName = randomOpt.text;
+    }
+  }
+
+  if (!presetValue) {
     showToast('Select a device preset first.', 'error');
     return;
   }
 
   // Take the first 8 digits (TAC) from the base IMEI
-  const tac = preset.substring(0, 8);
+  const tac = presetValue.substring(0, 8);
 
   // Generate 6 random serial digits
   let serial = '';
@@ -233,9 +275,9 @@ function generateImei() {
   const checkDigit = luhnCheckDigit(partial);
   const imei = partial + checkDigit;
 
-  document.getElementById('imeiValue').value = imei;
+  imeiInput.value = imei;
   showToast('Generated IMEI: ' + imei, 'success');
-  logToConsole('Generated IMEI: ' + imei + ' (from ' + document.getElementById('imeiPreset').selectedOptions[0].text + ' preset)', 'info');
+  logToConsole('Generated IMEI: ' + imei + ' (from ' + presetName + ' preset)', 'info');
 }
 
 // ── IMEI Changer ────────────────────────────────────────
@@ -439,3 +481,4 @@ if (localStorage.getItem('zlt-driver-notice-dismissed') === '1') {
 // ── Init ────────────────────────────────────────────────
 
 logToConsole('ZLT Tool ready. Click "Connect" to select a serial port.', 'info');
+logToConsole('Tip: Click "Commands List" above or any Quick Command chip to view and run AT commands.', 'info');
